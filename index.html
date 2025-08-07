@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Architecture - Behind the Scenes</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.2em;
+        }
+        
+        .architecture-container {
+            padding: 40px;
+        }
+        
+        .flow-section {
+            margin-bottom: 50px;
+        }
+        
+        .section-title {
+            font-size: 2em;
+            color: #2c3e50;
+            margin: 0 0 30px 0;
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+        }
+        
+        .system-layer {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            position: relative;
+        }
+        
+        .layer-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2em;
+            margin-right: 25px;
+            flex-shrink: 0;
+        }
+        
+        .layer-content {
+            flex: 1;
+        }
+        
+        .layer-name {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+        }
+        
+        .layer-description {
+            color: #7f8c8d;
+            margin: 0 0 15px 0;
+            line-height: 1.6;
+        }
+        
+        .technical-specs {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #2c3e50;
+        }
+        
+        .flow-arrow {
+            text-align: center;
+            font-size: 3em;
+            color: #e74c3c;
+            margin: 15px 0;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+        
+        .sequence-diagram {
+            background: #fff;
+            border: 2px solid #ecf0f1;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            overflow-x: auto;
+        }
+        
+        .sequence-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin: 0 0 25px 0;
+            text-align: center;
+        }
+        
+        .sequence-flow {
+            display: grid;
+            grid-template-columns: 200px 1fr 200px 1fr 200px;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+            min-width: 1000px;
+        }
+        
+        .service-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .arrow-right {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: #e74c3c;
+        }
+        
+        .request-details {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            text-align: center;
+            border: 2px solid #3498db;
+        }
+        
+        .cache-layer {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .cache-title {
+            font-size: 1.3em;
+            margin: 0 0 10px 0;
+            font-weight: 600;
+        }
+        
+        .cache-details {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .data-flow {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .data-transformation {
+            background: white;
+            border: 2px solid #ecf0f1;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .transformation-title {
+            font-size: 1.3em;
+            color: #2c3e50;
+            margin: 0 0 15px 0;
+            font-weight: 600;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+        
+        .data-mapping {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            line-height: 1.6;
+        }
+        
+        .mapping-arrow {
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 0 10px;
+        }
+        
+        .error-handling {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        
+        .error-title {
+            font-size: 1.3em;
+            margin: 0 0 10px 0;
+            font-weight: 600;
+        }
+        
+        .performance-metrics {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .metric {
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .auth-flow {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+        
+        .auth-title {
+            font-size: 1.4em;
+            margin: 0 0 15px 0;
+            font-weight: 600;
+        }
+        
+        .token-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .token {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Technical Architecture Flow</h1>
+            <p>Behind-the-Scenes System Interactions & Data Flow</p>
+        </div>
+        
+        <div class="architecture-container">
+            <!-- Authentication Layer -->
+            <div class="flow-section">
+                <div class="section-title">🔐 Authentication & Authorization Layer</div>
+                
+                <div class="auth-flow">
+                    <div class="auth-title">Dual Token Authentication System</div>
+                    <p>Every request requires two JWT tokens for comprehensive security and user context</p>
+                    
+                    <div class="token-details">
+                        <div class="token">
+                            <h4>Bearer Token</h4>
+                            <p>Primary authentication for API access and service-to-service communication</p>
+                            <code>Authorization: Bearer &lt;jwt_token&gt;</code>
+                        </div>
+                        <div class="token">
+                            <h4>ID Token</h4>
+                            <p>Contains user context, membership details, and authorization information</p>
+                            <code>id_token: &lt;jwt_token_with_user_context&gt;</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Architecture Layers -->
+            <div class="flow-section">
+                <div class="section-title">🏗️ System Architecture Layers</div>
+                
+                <div class="system-layer">
+                    <div class="layer-icon">📱</div>
+                    <div class="layer-content">
+                        <div class="layer-name">Client Layer - CVS SuperApp</div>
+                        <div class="layer-description">Mobile application that initiates requests and handles user interaction</div>
+                        <div class="technical-specs">
+                            • Manages JWT tokens (Bearer + id_token)<br>
+                            • Performs feature flag pre-checks<br>
+                            • Handles UI rendering and PDF display<br>
+                            • Error handling and user messaging
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flow-arrow">⬇</div>
+
+                <div class="system-layer">
+                    <div class="layer-icon">🔄</div>
+                    <div class="layer-content">
+                        <div class="layer-name">API Gateway - APIC</div>
+                        <div class="layer-description">Entry point with routing, rate limiting, and security enforcement</div>
+                        <div class="technical-specs">
+                            • Routes: /sa/plandocs/v1/list, /sa/plandocs/v1/retrieve<br>
+                            • Rate Limits: 950 RPM (list), 2333 RPM (PDF)<br>
+                            • SSL termination and security headers<br>
+                            • Request/response logging and monitoring
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flow-arrow">⬇</div>
+
+                <div class="system-layer">
+                    <div class="layer-icon">⚡</div>
+                    <div class="layer-content">
+                        <div class="layer-name">OpenPlatform BFF (Your Service)</div>
+                        <div class="layer-description">Backend-for-Frontend service that orchestrates calls and transforms data</div>
+                        <div class="technical-specs">
+                            • Processes id_token for user context<br>
+                            • Calls Plan Groups, Features API, Benefits Service<br>
+                            • Transforms complex backend responses to simple format<br>
+                            • Handles data augmentation and error aggregation
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flow-arrow">⬇</div>
+
+                <div class="system-layer">
+                    <div class="layer-icon">🏥</div>
+                    <div class="layer-content">
+                        <div class="layer-name">Backend Services Layer</div>
+                        <div class="layer-description">Existing AWS-based services handling business logic and data retrieval</div>
+                        <div class="technical-specs">
+                            • Benefits Service: Core document retrieval logic<br>
+                            • Plan Groups Service: Plan metadata and membership info<br>
+                            • Features API (MMF): Feature flags and eligibility<br>
+                            • LaunchDarkly: Additional feature flag management
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flow-arrow">⬇</div>
+
+                <div class="system-layer">
+                    <div class="layer-icon">💾</div>
+                    <div class="layer-content">
+                        <div class="layer-name">Caching & Storage Layer</div>
+                        <div class="layer-description">High-performance caching for optimal response times</div>
+                        <div class="technical-specs">
+                            • Redis: Document lists (1-hour TTL, complex cache keys)<br>
+                            • S3: PDF storage (permanent cache with 0-byte file checks)<br>
+                            • Cache key generation based on LOB (Commercial vs Medicare)<br>
+                            • Cache hit/miss metrics and monitoring
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flow-arrow">⬇</div>
+
+                <div class="system-layer">
+                    <div class="layer-icon">🗄️</div>
+                    <div class="layer-content">
+                        <div class="layer-name">Core Data Layer</div>
+                        <div class="layer-description">Ultimate source of truth for plan documents and member data</div>
+                        <div class="technical-specs">
+                            • Core API: /eieheader/v4/healthpolicies/communicationcontents/search/retrieve<br>
+                            • FileNet: Document storage and retrieval<br>
+                            • Member database: Membership and policy information<br>
+                            • Communication content management system
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document List Retrieval Flow -->
+            <div class="sequence-diagram">
+                <div class="sequence-title">📋 Document List Retrieval - Detailed Flow</div>
+                
+                <div class="sequence-flow">
+                    <div class="service-box">Client</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">Features API</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">Decision</div>
+                </div>
+                <div class="request-details">
+                    Pre-check: PlanDocsMsgAvail, MedPlanDocs, DenPlanDocs, VisionPlanDocs flags
+                </div>
+
+                <div class="sequence-flow">
+                    <div class="service-box">Client</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">OpenPlatform BFF</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">Authentication</div>
+                </div>
+                <div class="request-details">
+                    POST /sa/plandocs/v1/list with Bearer token + id_token
+                </div>
+
+                <div class="sequence-flow">
+                    <div class="service-box">BFF</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">Plan Groups</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">Membership Data</div>
+                </div>
+                <div class="request-details">
+                    Extract membershipResourceId, policyResourceId from startup data
+                </div>
+
+                <div class="sequence-flow">
+                    <div class="service-box">BFF</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">LaunchDarkly</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">Feature Flags</div>
+                </div>
+                <div class="request-details">
+                    Additional feature flag validation for PSUIDs
+                </div>
+
+                <div class="sequence-flow">
+                    <div class="service-box">BFF</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">Benefits Service</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">Document List</div>
+                </div>
+                <div class="request-details">
+                    POST /v1/plan-document-list/retrieve with membership/policy IDs
+                </div>
+
+                <div class="cache-layer">
+                    <div class="cache-title">🚀 Redis Cache Logic</div>
+                    <div class="cache-details">
+                        <strong>Commercial/IFP:</strong> Key = dateAsOf + policyResourceId (reusable across members)<br>
+                        <strong>Medicare:</strong> Key = dateAsOf + policyResourceId + externalPlanId + classCode + priorAdjacentContractPBP<br>
+                        <strong>TTL:</strong> 1 hour | <strong>Cache Miss:</strong> Call Core API → Store → Return
+                    </div>
+                </div>
+            </div>
+
+            <!-- PDF Retrieval Flow -->
+            <div class="sequence-diagram">
+                <div class="sequence-title">📄 PDF Retrieval - Detailed Flow</div>
+                
+                <div class="sequence-flow">
+                    <div class="service-box">Client</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">OpenPlatform BFF</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">Benefits Service</div>
+                </div>
+                <div class="request-details">
+                    POST /sa/plandocs/v1/retrieve with documentId (communicationContentResourceId)
+                </div>
+
+                <div class="sequence-flow">
+                    <div class="service-box">Benefits Service</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">S3 Cache</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">Cache Check</div>
+                </div>
+                <div class="request-details">
+                    Check S3 bucket for existing PDF using communicationContentResourceId as key
+                </div>
+
+                <div class="cache-layer">
+                    <div class="cache-title">📁 S3 Cache Logic</div>
+                    <div class="cache-details">
+                        <strong>Cache Hit:</strong> Stream PDF directly from S3 → Client<br>
+                        <strong>Cache Miss:</strong> Core API → 0-byte check → S3 store → Stream to client<br>
+                        <strong>Key:</strong> communicationContentResourceId | <strong>TTL:</strong> Permanent
+                    </div>
+                </div>
+
+                <div class="sequence-flow">
+                    <div class="service-box">Benefits Service</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">Core API</div>
+                    <div class="arrow-right">→</div>
+                    <div class="service-box">FileNet</div>
+                </div>
+                <div class="request-details">
+                    GET /eieheader/v5/communicationcontents/{id} for PDF retrieval on cache miss
+                </div>
+            </div>
+
+            <!-- Data Transformation -->
+            <div class="flow-section">
+                <div class="section-title">🔄 Data Transformation Layer</div>
+                
+                <div class="data-flow">
+                    <div class="data-transformation">
+                        <div class="transformation-title">Input Data (Backend Response)</div>
+                        <div class="data-mapping">
+readHealthPoliciesCommunicationContentsResponse: {<br>
+&nbsp;&nbsp;readCommunicationContents: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;communicationContent: [{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;documentType: "Medical",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;description: "Benefit Plan Description",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;language: "ENG",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;communicationContentIdentifier: [{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;resourceId: "70023~13910995"<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}]<br>
+&nbsp;&nbsp;}<br>
+}
+                        </div>
+                    </div>
+
+                    <div class="data-transformation">
+                        <div class="transformation-title">Output Data (Simplified Response)</div>
+                        <div class="data-mapping">
+{<br>
+&nbsp;&nbsp;"data": [{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"planId": "751133+BA+2",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"documentName": "Medical-Benefit Plan Description",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"documentId": "70023~13910995",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"documentUrl": "/sa/plandocs/v1/retrieve/70023~13910995"<br>
+&nbsp;&nbsp;}],<br>
+&nbsp;&nbsp;"readCommunicationsResponse": null<br>
+}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-transformation">
+                    <div class="transformation-title">Field Mapping Logic</div>
+                    <div class="data-mapping">
+resourceId <span class="mapping-arrow">→</span> documentId<br>
+documentType + "-" + description <span class="mapping-arrow">→</span> documentName<br>
+"/sa/plandocs/v1/retrieve/" + resourceId <span class="mapping-arrow">→</span> documentUrl<br>
+policyResourceId (stripped of cache prefix) <span class="mapping-arrow">→</span> planId<br>
+language != "ENG" <span class="mapping-arrow">→</span> append "({language})" to documentName
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="performance-metrics">
+                <div class="metric">
+                    <div class="metric-value">950</div>
+                    <div class="metric-label">RPM List Retrieval</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">2333</div>
+                    <div class="metric-label">RPM PDF Retrieval</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">1hr</div>
+                    <div class="metric-label">Redis Cache TTL</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">∞</div>
+                    <div class="metric-label">S3 Cache TTL</div>
+                </div>
+            </div>
+
+            <!-- Error Handling -->
+            <div class="error-handling">
+                <div class="error-title">⚠️ Error Handling & Edge Cases</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                    <div>
+                        <h4>HHL Not Signed Scenario</h4>
+                        <p>• Feature flag check (PlanDocsMsgAvail ENABLED)</p>
+                        <p>• Backend reasonCode: "HHL Not signed"</p>
+                        <p>• Return empty data array with special messaging</p>
+                    </div>
+                    <div>
+                        <h4>Data Quality Issues</h4>
+                        <p>• Missing description → Use title as fallback</p>
+                        <p>• Missing metadata → Limited augmentation capability</p>
+                        <p>• 0-byte PDFs → Error return, no caching</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
